@@ -172,7 +172,7 @@ const click = async (sel, wait = 250) => { const el = doc.querySelector(sel); if
   check("power: restrictions back -> solid outage again", pwHero().classList.contains("rd") && doc.querySelector("section.av-card .av-24-track").querySelectorAll("i.rd").length >= 1);
   await click('[data-pday="' + pkeys[1] + '"]');
   check("power: tomorrow summary", /Завтра/.test(pwHero().textContent) && !pwHero().classList.contains("rd"));
-  check("power: DPEM notes and source link", /Примітки ДПЕМ/.test(text("app")) && /info\.dpem\.mk\.ua/.test(doc.getElementById("app").innerHTML));
+  check("power: source link without bulky DPEM notes", !/Примітки ДПЕМ/.test(text("app")) && /info\.dpem\.mk\.ua/.test(doc.getElementById("app").innerHTML));
   check("power: admin controls present", !!doc.getElementById("pw-notify") && !!doc.getElementById("pw-refresh"));
   doc.getElementById("pw-refresh").click(); await sleep(400);
   check("power: manual refresh request", posts.some(p => p.path === "/api/admin/power/refresh"));

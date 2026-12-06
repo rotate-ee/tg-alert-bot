@@ -41,6 +41,7 @@ import extra_lessons
 import holidays
 import notify
 import power
+import power_notifications
 import remote_overrides
 import remote_lesson_overrides
 import settings
@@ -77,6 +78,7 @@ BOT_PUBLIC_URL = _pub
 
 APP_BUTTON_TEXT = "📅 Відкрити застосунок"
 _bot_info: dict = {}
+_power_startup_sync = False
 
 
 async def _bot_meta() -> dict:
@@ -919,6 +921,22 @@ async def _flush_alert_message_deletions():
                 log.warning("Telegram не подтвердил удаление сообщения про тривогу %s; повторю попытку", message_id)
 
 
+async def _flush_power_message_deletions():
+    """Retry deletion of superseded schedule posts until Telegram confirms."""
+    for message_id in power_notifications.pending_deletions():
+        try:
+            deleted = await bot.delete_message(config.CHAT_ID, message_id)
+        except TelegramBadRequest as e:
+            if "message to delete not found" not in str(e).lower():
+                log.warning("Telegram відхилив видалення старого повідомлення графіка %s: %s", message_id, e)
+            power_notifications.mark_deleted(message_id)
+        except Exception as e:
+            log.warning("Не вдалося видалити старе повідомлення графіка %s; повторю спробу: %s", message_id, e)
+        else:
+            if deleted:
+                power_notifications.mark_deleted(message_id)
+
+
 async def notify_admins(text: str) -> None:
     for admin_id in config.ADMIN_IDS:
         try:
@@ -949,22 +967,30 @@ def _power_silent() -> bool:
 
 async def _notify_power_change(old, new, change) -> None:
     """Повідомлення в чат класу, коли на сайті ДПЕМ змінився графік відключень світла."""
-    if not settings.get("power_notify"):
+    if _power_startup_sync or not settings.get("power_notify"):
         return
     text = power.format_change(old, new, change)
     if text:
-        await bot.send_message(config.CHAT_ID, text, parse_mode=ParseMode.HTML, disable_notification=_power_silent(),
-                               reply_markup=await app_keyboard(private=False))
+        sent = await bot.send_message(config.CHAT_ID, text, parse_mode=ParseMode.HTML, disable_notification=_power_silent(),
+                                      reply_markup=await app_keyboard(private=False))
+        message_id = getattr(sent, "message_id", None)
+        if isinstance(message_id, int):
+            power_notifications.replace_active(message_id)
+            await _flush_power_message_deletions()
 
 
 async def watch_power():
     """Читає графік відключень з сайту ДПЕМ; при зміні пише в чат; при тривалому збої попереджає адмінів."""
+    global _power_startup_sync
+    _power_startup_sync = True
     power.NOTIFIER = _notify_power_change
     warned = False
     async with aiohttp.ClientSession() as session:
         while True:
             try:
                 await power.run_once(session)
+                if _power_startup_sync:
+                    _power_startup_sync = False
             except asyncio.CancelledError:
                 raise
             except Exception as e:
@@ -985,6 +1011,7 @@ async def watch_power():
                 raise
             except Exception:
                 log.exception("Помилка перевірки свіжості графіка світла")
+            await _flush_power_message_deletions()
             await asyncio.sleep(config.POWER_POLL_SECONDS)
 
 

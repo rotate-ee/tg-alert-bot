@@ -253,12 +253,8 @@ def schedule_signature(snapshot: dict) -> str:
     return hashlib.sha1(json.dumps(core, sort_keys=True, ensure_ascii=False).encode()).hexdigest()
 
 
-def notes_signature(snapshot: dict) -> str:
-    return hashlib.sha1("\n".join(snapshot.get("notes", [])).encode()).hexdigest()
-
-
 def diff(old: dict | None, new: dict) -> dict | None:
-    """None - змін немає. Інакше: нові дні, зміни режиму/черг по днях, зміна приміток."""
+    """None - змін немає. Інакше: нові дні або зміни режиму/черг по днях."""
     if old is None:
         return None
     out = {"new_days": [], "removed_days": [], "days": {}, "notes": False}
@@ -272,8 +268,10 @@ def diff(old: dict | None, new: dict) -> dict | None:
         if changed_q or levels:
             out["days"][d] = {"queues": changed_q, "levels": levels}
     out["removed_days"] = [d for d in old["days"] if d not in new["days"]]
-    out["notes"] = notes_signature(old) != notes_signature(new)
-    return out if (out["new_days"] or out["days"] or out["notes"]) else None
+    # Operator notes can change frequently and are informational, not a schedule
+    # change worth broadcasting to the class chat.
+    out["notes"] = False
+    return out if (out["new_days"] or out["days"]) else None
 
 
 def load() -> dict | None:
@@ -360,8 +358,6 @@ def format_change(old: dict | None, new: dict, d: dict) -> str | None:
         if qlines:
             lines += ["<u>Зміни за чергами</u>" if only is not None else "<u>Графік за чергами</u>"] + [escape(x) for x in qlines]
         blocks.append("\n".join(lines))
-    if not blocks and d["notes"] and new.get("notes"):
-        blocks.append("<b>Оновлено примітки</b>\n" + "\n".join(escape(x) for x in new["notes"][:6]))
     if not blocks:
         return None
     pub = ""

@@ -84,7 +84,7 @@ def variant(old_text, new_text):
     return parse(FIXTURE.replace(old_text, new_text))
 
 
-def test_diff_detects_changed_queue_levels_new_day_and_notes():
+def test_diff_detects_changed_queue_levels_and_new_day_but_ignores_notes():
     base = parse()
     assert power.diff(None, base) is None and power.diff(base, parse()) is None
     d = power.diff(base, variant("3 черга, 3-І підчерга - з 04:30 до 08:30;", "3 черга, 3-І підчерга - з 05:00 до 09:00;"))
@@ -94,7 +94,7 @@ def test_diff_detects_changed_queue_levels_new_day_and_notes():
     d = power.diff(base, variant("07&nbsp;листопада 2026 20:24", "Прогнозований графік погодинних відключень на 09.11.2026р.<br>1 черга, 1-І підчерга - з 06:00 до 10:00;<br>07 листопада 2026 20:24"))
     assert d["new_days"] == ["2026-11-09"]
     d = power.diff(base, variant("Введені нові черги відключень з 01.10.2026 року.", "Введені нові черги відключень з 01.12.2026 року."))
-    assert d["notes"] is True and not d["days"]
+    assert d is None
 
 
 def test_message_for_changed_queue_lists_only_that_group_and_escapes_html():
