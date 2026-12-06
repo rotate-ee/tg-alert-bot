@@ -927,9 +927,10 @@ async def _flush_power_message_deletions():
         try:
             deleted = await bot.delete_message(config.CHAT_ID, message_id)
         except TelegramBadRequest as e:
-            if "message to delete not found" not in str(e).lower():
-                log.warning("Telegram відхилив видалення старого повідомлення графіка %s: %s", message_id, e)
-            power_notifications.mark_deleted(message_id)
+            if "message to delete not found" in str(e).lower():
+                power_notifications.mark_deleted(message_id)
+            else:
+                log.warning("Telegram відхилив видалення старого повідомлення графіка %s; збережу ID і повторю: %s", message_id, e)
         except Exception as e:
             log.warning("Не вдалося видалити старе повідомлення графіка %s; повторю спробу: %s", message_id, e)
         else:
@@ -971,8 +972,23 @@ async def _notify_power_change(old, new, change) -> None:
         return
     text = power.format_change(old, new, change)
     if text:
+        markup = await app_keyboard(private=False)
+        active_id = power_notifications.active_message_id()
+        if active_id is not None:
+            try:
+                await bot.edit_message_text(
+                    text, chat_id=config.CHAT_ID, message_id=active_id,
+                    parse_mode=ParseMode.HTML, reply_markup=markup,
+                )
+                return
+            except TelegramBadRequest as e:
+                if "message is not modified" in str(e).lower():
+                    return
+                log.warning("Не вдалося оновити активне повідомлення графіка %s; надішлю нове: %s", active_id, e)
+            except Exception as e:
+                log.warning("Не вдалося оновити активне повідомлення графіка %s; надішлю нове: %s", active_id, e)
         sent = await bot.send_message(config.CHAT_ID, text, parse_mode=ParseMode.HTML, disable_notification=_power_silent(),
-                                      reply_markup=await app_keyboard(private=False))
+                                      reply_markup=markup)
         message_id = getattr(sent, "message_id", None)
         if isinstance(message_id, int):
             power_notifications.replace_active(message_id)

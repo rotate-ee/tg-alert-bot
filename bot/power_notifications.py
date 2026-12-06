@@ -43,6 +43,10 @@ def replace_active(message_id: int) -> None:
     _save(data)
 
 
+def active_message_id() -> int | None:
+    return _load()["active_message_id"]
+
+
 def pending_deletions() -> list[int]:
     return _load()["pending_delete_ids"]
 
