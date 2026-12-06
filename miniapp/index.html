@@ -74,7 +74,7 @@ button:active{transform:scale(.98)}
 .choice-layer{padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}.app-choice-menu{display:none!important}
 /* Campus redesign */
 :root{--radius:22px;--shadow:0 14px 38px color-mix(in srgb,var(--tx) 8%,transparent)}
-:root[data-theme="dark"]{--bg:#0b1020;--tx:#f2f4ff;--hint:#a2abc3;--card:#131b2d;--surface:#1b2540;--line:rgba(220,228,255,.11);--ac:#a2adff;--act:#11172a;--ok:#14836e;--yl:#b77a22;--rd:#d64f64;--shadow:0 16px 42px rgba(0,0,0,.24)}
+:root[data-theme="dark"]{--bg:#07090d;--tx:#f2f4f7;--hint:#9ba3b2;--card:#101319;--surface:#171b23;--line:rgba(232,238,248,.1);--ac:#9aa8ff;--act:#090b10;--ok:#16836f;--yl:#bb812b;--rd:#dc5665;--shadow:0 16px 42px rgba(0,0,0,.34)}
 :root[data-theme="light"]{--bg:#f3f5fb;--tx:#1c2540;--hint:#77819a;--card:#fff;--surface:#e9edf7;--line:rgba(38,53,93,.1);--ac:#596fe3;--act:#fff;--ok:#137a67;--yl:#a86d13;--rd:#c63850;--shadow:0 14px 34px rgba(44,58,104,.08)}
 html{background:var(--bg)}
 body{max-width:780px;padding-left:clamp(15px,4vw,26px);padding-right:clamp(15px,4vw,26px);background:radial-gradient(ellipse at 85% -12%,color-mix(in srgb,var(--ac) 11%,transparent),transparent 36%),var(--bg);letter-spacing:-.018em}
@@ -323,7 +323,7 @@ input.av-sw:checked{background:var(--ac);border-color:transparent}input.av-sw:ch
 .pw-q.on{background:var(--ac);color:var(--act);border-color:transparent;box-shadow:0 6px 16px color-mix(in srgb,var(--ac) 30%,transparent)}
 .pw-row{display:grid;grid-template-columns:42px 1fr;gap:8px;align-items:center;width:100%;padding:6px 8px;margin:0 -8px;width:calc(100% + 16px);border-radius:12px;text-align:left}
 .pw-row b{font-size:12.5px;letter-spacing:-.01em}.pw-row.on{background:color-mix(in srgb,var(--ac) 13%,transparent)}.pw-row:active{background:var(--surface)}
-.av-24-track i.lv1{background:var(--yl)}.av-24-track i.lv0{background:color-mix(in srgb,var(--ok) 55%,transparent)}.av-24-track i.lvx{background:var(--hint)}
+.av-24-track i.lv1{background:var(--yl)}.av-24-track i.lv0{background:color-mix(in srgb,var(--ok) 55%,transparent)}.av-24-track i.lvx{background:color-mix(in srgb,var(--hint) 34%,var(--surface));outline:1px solid color-mix(in srgb,var(--hint) 28%,transparent);outline-offset:-1px}
 .pw-levels{display:flex;flex-direction:column;gap:6px;margin-top:12px;font-size:13px}.pw-levels div{display:flex;justify-content:space-between;gap:10px}.pw-levels span{color:var(--hint);text-align:right}
 .pw-hit{margin-top:12px;padding:10px 12px;border-radius:12px;background:color-mix(in srgb,var(--yl) 14%,transparent);border:1px solid color-mix(in srgb,var(--yl) 38%,transparent);font-size:13px;font-weight:600;line-height:1.4}
 .pw-lead{margin:-9px 2px 16px;color:var(--hint);font-size:13px;line-height:1.45}
@@ -380,8 +380,10 @@ h2{margin-top:22px;margin-bottom:11px;font-size:18px;font-weight:700}
 .tabs .theme-toggle{border:1px solid var(--line);border-radius:13px;background:var(--surface)}
 .go,.av-btn,.maint-retry{border-radius:var(--ui-radius-sm);box-shadow:none}
 .b2{border-radius:var(--ui-radius-sm);border:1px solid var(--line)}
+.profile-theme-state{flex:none;display:grid;place-items:center;width:38px;height:38px;border:1px solid var(--line);border-radius:12px;background:var(--surface);font-size:17px}
 .sheet .p{border-radius:var(--ui-radius-lg) var(--ui-radius-lg) 0 0}
 .toast{border-radius:14px}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse at 85% -12%,color-mix(in srgb,var(--ac) 4%,transparent),transparent 36%),var(--bg)}
 @media(max-width:430px){.tabs{gap:3px;padding-left:8px;padding-right:8px}.tabs button{min-height:47px}.av-card{padding:14px}.av-chips button{padding:0 12px}}
 </style>
 </head>
@@ -424,10 +426,10 @@ const iso=d=>d.toISOString().slice(0,10),fd=s=>s.slice(8,10)+"."+s.slice(5,7),U=
 const mins=s=>{const[a,b]=s.split(":");return+a*60+ +b},fm=m=>m>=60?Math.floor(m/60)+" год "+(m%60?m%60+" хв":""):m+" хв";
 const mon=d=>new Date(U(iso(d)).getTime()-wd(d)*D);
 let tab="sch",off=0,sel=null,st=null,offline=false,admin=false,adminDay=null,adminDate=null,adminOv=null,wv=false,curL=null,datePickerTarget="",calendarCursor=null;
-try{const savedTheme=localStorage.getItem("ui-theme");if(savedTheme==="light"||savedTheme==="dark")document.documentElement.dataset.theme=savedTheme}catch(e){}
-function effectiveTheme(){return document.documentElement.dataset.theme||tg?.colorScheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
-function themeControl(){const dark=effectiveTheme()==="dark";return `<button class="theme-toggle" type="button" data-theme-toggle title="Перемкнути на ${dark?"світлу":"темну"} тему" aria-label="Перемкнути на ${dark?"світлу":"темну"} тему"><svg viewBox="0 0 24 24" fill="none" aria-hidden="true">${dark?'<circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.8"/><path d="M12 2v2m0 16v2M4.93 4.93l1.42 1.42m11.3 11.3 1.42 1.42M2 12h2m16 0h2M4.93 19.07l1.42-1.42m11.3-11.3 1.42-1.42" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>':'<path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.6 8.6 0 1 0 20.2 15.4Z" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>'}</svg><span>${dark?"Світла":"Темна"}</span></button>`}
-function toggleTheme(){const next=effectiveTheme()==="dark"?"light":"dark";document.documentElement.dataset.theme=next;try{localStorage.setItem("ui-theme",next)}catch(e){}render()}
+function effectiveTheme(){return tg?.colorScheme||(matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}
+function syncTelegramTheme(){const next=effectiveTheme()==="dark"?"dark":"light",changed=document.documentElement.dataset.theme!==next;document.documentElement.dataset.theme=next;if(changed&&window.__appRendered&&!window.__appFatalShown)render()}
+syncTelegramTheme();
+if(tg?.onEvent)tg.onEvent("themeChanged",syncTelegramTheme);else matchMedia("(prefers-color-scheme: dark)").addEventListener?.("change",syncTelegramTheme);
 const SEASONS={halloween:{name:"Геловін",icon:"🎃",mark:"✦"},new_year:{name:"Новий рік та Різдво",icon:"❄️",mark:"✧"},valentine:{name:"День закоханих",icon:"💗",mark:"♡"},easter:{name:"Великдень",icon:"🌷",mark:"✿"}};
 function orthodoxEaster(year){const a=year%4,b=year%7,c=year%19,d=(19*c+15)%30,e=(2*a+4*b-d+34)%7,month=Math.floor((d+e+114)/31),day=(d+e+114)%31+1;return new Date(Date.UTC(year,month-1,day+13))}
 function seasonalTheme(){const choice=st?.settings?.seasonal_theme||"auto";if(choice!=="auto")return choice==="none"?"":choice;const now=kyiv(),month=now.getUTCMonth()+1,day=now.getUTCDate(),today=Date.UTC(now.getUTCFullYear(),month-1,day);if((month===10&&day>=20)||(month===11&&day<=2))return "halloween";if((month===12&&day>=20)||(month===1&&day<=8))return "new_year";if(month===2&&day>=10&&day<=15)return "valentine";for(const year of [now.getUTCFullYear()-1,now.getUTCFullYear(),now.getUTCFullYear()+1])if(Math.abs(today-orthodoxEaster(year).getTime())<=4*D)return "easter";return ""}
@@ -622,7 +624,7 @@ const pwLevelAt=(lv,t)=>{let r=null;for(const l of lv||[])if(t>=l.s&&t<l.e)r=l;r
 function pwSegs(v,lv){const out=[];
  v.forEach(([a,b])=>{const pts=new Set([a,b]);(lv||[]).forEach(l=>{if(l.s>a&&l.s<b)pts.add(l.s);if(l.e>a&&l.e<b)pts.add(l.e)});
   const c=[...pts].sort((x,y)=>x-y);
-  for(let i=0;i<c.length-1;i++){const m=pwLevelAt(lv,(c[i]+c[i+1])/2),st=m&&m.n===0?"pos":"act",last=out[out.length-1];
+  for(let i=0;i<c.length-1;i++){const m=pwLevelAt(lv,(c[i]+c[i+1])/2);if(m&&Number(m.n)===0)continue;const st="act",last=out[out.length-1];
    if(last&&last.st===st&&last.b===c[i])last.b=c[i+1];else out.push({a:c[i],b:c[i+1],st})}});
  return out}
 const pwSum=(g,st)=>g.filter(x=>x.st===st).reduce((q,x)=>q+x.b-x.a,0);
@@ -634,16 +636,16 @@ function pwHero(q,day,D_,today){
  const now=kyiv(),cur=now.getUTCHours()*60+now.getUTCMinutes(),list=a=>a.slice(0,3).map(x=>pwRange([x.a,x.b])).join(", ");
  const foot=`<div class="av-hero-foot"><span>Черга ${esc(q)}</span><span>${ta&&tp?`Без світла: ${fmt(ta)} · можливо ще ${fmt(tp)}`:ta?`Без світла за графіком: ${fmt(ta)}`:tp?`Можливі відключення: ${fmt(tp)}`:"Без відключень"}</span></div>`;
  const box=(c,kick,title,sub)=>`<section class="av-hero ${c}"><div class="av-hero-body"><span class="av-dot"></span><div><div class="av-kicker">${kick}</div><div class="av-title">${title}</div><div class="av-sub">${sub}</div></div></div>${foot}</section>`;
- const free="Обмеження скасовано: відключення за графіком не діють, але можливі, якщо обмеження введуть знову";
+ const free="Обмежень немає — відключень за графіком немає";
  if(day!==today){
   if(act.length)return box("yl",pwDayLabel(day,today),`${act.length} ${pwWord(act.length)}`,list(act)+(pos.length?` · можливі: ${list(pos)}`:""));
-  if(pos.length)return box("ok",pwDayLabel(day,today),"Графік не діє",`Без обмежень · можливі відключення: ${list(pos)}`);
+  if(pos.length)return box("ok",pwDayLabel(day,today),"Графік не діє",free);
   return box("ok",pwDayLabel(day,today),"Відключень немає","На цей день світло за графіком не вимикають")}
- const inAct=act.find(x=>cur>=x.a&&cur<x.b),inPos=pos.find(x=>cur>=x.a&&cur<x.b),nextAct=act.find(x=>x.a>cur),nextPos=pos.find(x=>x.a>cur);
+ const inAct=act.find(x=>cur>=x.a&&cur<x.b),inPos=(D_.levels||[]).some(l=>Number(l.n)===0&&cur>=l.s&&cur<l.e),nextAct=act.find(x=>x.a>cur),nextPos=(D_.levels||[]).some(l=>Number(l.n)===0&&l.s>cur);
  if(inAct)return box("rd","Зараз за графіком","Світла немає",`До ${hmm(inAct.b)} · ще ${fmt(inAct.b-cur)}`);
  if(inPos)return box("ok","Графік не діє","Світло є",free);
  if(nextAct)return box("ok","Зараз","Світло є",`Наступне відключення о ${hmm(nextAct.a)} · через ${fmt(nextAct.a-cur)}`+(pos.length?` · можливі: ${list(pos)}`:""));
- if(nextPos)return box("ok","Графік не діє","Світло є",`Без обмежень. Можливі відключення, якщо їх введуть: ${list(pos.filter(x=>x.a>cur))}`);
+ if(nextPos)return box("ok","Графік не діє","Світло є",free);
  return box("ok","Зараз","Світло є",g.length?"Відключень за графіком на сьогодні більше немає":"На сьогодні відключень не заплановано")}
 function pwView(){
  const P=power;
@@ -685,7 +687,7 @@ function notifyCard(){
 function profilePage(){
  const today=iso(kyiv()),holidays=(st.holidays||[]).filter(x=>x.to>=today).sort((a,b)=>a.from.localeCompare(b.from)).slice(0,6),dark=effectiveTheme()==="dark";
  let h=`<main class="profile-page"><div class="top"><div><h1>Профіль</h1><small>Особисті налаштування</small></div></div>`;
- h+=`<section class="profile-theme"><div class="profile-theme-copy"><b>Оформлення</b><span>Зараз ${dark?"темна":"світла"} тема</span></div>${themeControl()}</section>`;
+ h+=`<section class="profile-theme"><div class="profile-theme-copy"><b>Оформлення</b><span>Синхронізовано з Telegram · ${dark?"темна":"світла"} тема</span></div><span class="profile-theme-state" aria-hidden="true">${dark?"🌙":"☀️"}</span></section>`;
  h+=notifyCard()||`<section class="av-card profile-notifications"><div class="av-card-head"><b>Особисті сповіщення</b></div><div class="sm">Керуйте сповіщеннями, відкривши застосунок у Telegram.</div></section>`;
  h+=`<div class="profile-section-title"><b>Канікули</b><span>Найближчі дати</span></div>`;
  h+=holidays.length?holidays.map(x=>{const active=x.from<=today,d=Math.max(0,Math.ceil((U(x.from)-U(today))/D));return `<div class="profile-holiday"><b>${active?"🌴 ":""}${esc(x.title)}${active?" · тривають":""}</b><span>${fd(x.from)} – ${fd(x.to)}${active?"":` · через ${d} дн.`}</span></div>`}).join(""):`<div class="profile-empty">Найближчі канікули ще не додано.</div>`;
@@ -859,11 +861,11 @@ function renderTabTransition(){
  app.classList.add("tab-enter");
  app.addEventListener("animationend",e=>{if(e.animationName==="tabEnter")app.classList.remove("tab-enter")},{once:true});
 }
-$("tabs").onclick=async e=>{const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-theme-toggle")){toggleTheme();return}const nextTab=b.dataset.t,changed=nextTab!==tab;tab=nextTab;hap();await pingActivity();if(tab==="adm")await loadAdmin2();if(tab==="pw")await loadPower();if(tab==="al")loadAlertStats().then(()=>{if(tab==="al"&&!$("sheet").classList.contains("on"))render()});if(changed)renderTabTransition();else render();scrollTo(0,0)};
+$("tabs").onclick=async e=>{const b=e.target.closest("button");if(!b)return;const nextTab=b.dataset.t,changed=nextTab!==tab;tab=nextTab;hap();await pingActivity();if(tab==="adm")await loadAdmin2();if(tab==="pw")await loadPower();if(tab==="al")loadAlertStats().then(()=>{if(tab==="al"&&!$("sheet").classList.contains("on"))render()});if(changed)renderTabTransition();else render();scrollTo(0,0)};
 document.addEventListener("toggle",e=>{if(e.target&&e.target.id==="alert-stats-block")statsOpen=e.target.open},true);
 const loadAdmin2=async()=>{await loadAdminDay();await loadActivity();await loadAdminUsers()};
 $("app").onclick=async e=>{const bar=e.target.closest("[data-bar]");if(bar){statsSel=bar.dataset.bar;hap();render();return}
- const b=e.target.closest("button");if(!b)return;if(b.hasAttribute("data-theme-toggle")){toggleTheme();return}const D_=b.dataset;
+ const b=e.target.closest("button");if(!b)return;const D_=b.dataset;
  if(D_.aview){alertView=D_.aview;hap();if(alertView==="stats"&&!alertStats)loadAlertStats().then(()=>{if(tab==="al"&&alertView==="stats")render()});render();return}
  if(D_.afilter){histFilter=D_.afilter;histLimit=25;hap();render();return}
  if(D_.more!==undefined){histLimit+=25;render();return}

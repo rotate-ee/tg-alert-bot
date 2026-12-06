@@ -124,7 +124,8 @@ def _merge(intervals: list[list[int]]) -> list[list[int]]:
 TIME_TOKEN_RE = re.compile(r"(?<![\d:.])" + _T + r"(?!\d)")
 HOMOGLYPH_ZERO = str.maketrans({"O": "0", "О": "0", "o": "0", "о": "0"})
 END_OF_DAY_RE = re.compile(r"кінця\s+(?:доби|дня)", re.I)
-NO_OUTAGE_RE = re.compile(r"без\s+відключ|відсутн|не\s+передбач|немає|не\s+плану", re.I)
+NO_OUTAGE_RE = re.compile(r"без\s+(?:відключ|обмеж)|відсутн|не\s+передбач|немає|не\s+плану", re.I)
+NO_RESTRICTIONS_RE = re.compile(r"без\s+(?:обмежень|ограничений)|обмежень\s+немає|нет\s+ограничений", re.I)
 # Рядок підчерги з пошкодженими словами ("пiдчерга" з латинською i тощо): шукаємо "N-І ... - інтервали"
 LOOSE_FORECAST_RE = re.compile(r"(?<!\d)([1-6])\s*[-–—]\s*(І{1,2}|I{1,2}|[12])(?![\wА-Яа-яІіЇї])[^-–—]*[-–—]\s*(.+)$", re.I)
 
@@ -218,8 +219,8 @@ def parse_html(raw: str) -> dict:
             s = _minutes(m.group(1), m.group(2))
             e = _minutes(m.group(3), m.group(4)) if m.group(3) else 1440
             text = m.group(5).strip()
-            count = re.match(r"(\d+)\s*черг", text, re.I)
-            n = int(count.group(1)) if count else (0 if "без обмежень" in text.lower() else None)
+            count = re.search(r"(\d+(?:[.,]\d+)?)\s*черг", text, re.I)
+            n = float(count.group(1).replace(",", ".")) if count else (0 if NO_RESTRICTIONS_RE.search(text) else None)
             if s is None or e is None or e <= s:
                 warnings.append(f"Режим: некоректний час у «{ln[:60]}»")
                 continue
