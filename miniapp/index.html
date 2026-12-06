@@ -350,6 +350,39 @@ input.av-sw:checked{background:var(--ac);border-color:transparent}input.av-sw:ch
 .tabs{gap:4px;padding:6px 10px calc(6px + env(safe-area-inset-bottom,0px));border-radius:19px 19px 0 0}.tabs button{min-height:51px;gap:3px;padding:4px 3px;font-size:10px}.tabs button svg{width:18px;height:18px}.tabs .on{box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 18%,transparent),0 3px 10px color-mix(in srgb,var(--ac) 12%,transparent)}
 @media(max-width:430px){.tabs{gap:2px;padding-left:6px;padding-right:6px}.tabs button{min-height:49px;font-size:9.5px}.tabs button svg{width:17px;height:17px}.day-summary{padding:16px}.day-summary-range{font-size:26px}}
 @media(max-width:350px){.tabs button{font-size:9px}.tabs button svg{width:16px;height:16px}.profile-theme{padding:13px}.profile-theme .theme-toggle{padding:7px 9px}}
+/* Shared visual system for every tab */
+:root{--ui-radius-sm:13px;--ui-radius-md:18px;--ui-radius-lg:22px;--ui-space:12px}
+body{padding-left:clamp(14px,4vw,20px);padding-right:clamp(14px,4vw,20px)}
+.top{align-items:flex-start;margin:3px 0 18px;gap:12px}
+.top h1{font-size:clamp(25px,6.5vw,31px);font-weight:750;letter-spacing:-.04em}
+.top small{margin-top:4px;font-size:13px;line-height:1.4}
+h2{margin-top:22px;margin-bottom:11px;font-size:18px;font-weight:700}
+.box,.av-card,.admin-fold,.profile-theme,.profile-holiday,.day-summary,.duty-highlight,.empty,.av-empty{border-radius:var(--ui-radius-md);box-shadow:none}
+.box,.av-card,.admin-fold,.profile-theme,.profile-holiday,.day-summary{border-color:var(--line);background:var(--card)}
+.box{padding:15px 16px;margin-bottom:10px}
+.av-card{padding:16px;margin-bottom:12px}
+.av-card-head{align-items:center;margin-bottom:13px}
+.av-card-head b,.profile-section-title b,.pw-heading b,.duty-section-title{font-size:15px;font-weight:700;letter-spacing:-.02em}
+.av-card-head span,.av-card-head a{font-size:12px}
+.profile-section-title,.pw-heading,.duty-section-title{margin:22px 2px 10px}
+.av-chips{gap:7px;margin-bottom:14px}
+.av-chips button{min-height:38px;padding:0 14px;border-radius:12px;font-weight:650}
+.pw-selector>summary{min-height:66px;padding:12px 15px}
+.pw-selector .pw-grid{padding:0 12px 12px}
+.pw-q{min-height:42px;border-radius:12px;font-weight:700}
+.pw-change{border-radius:11px}
+.pw-extra>summary,.admin-fold>summary{min-height:54px;padding-top:12px;padding-bottom:12px}
+.pw-extra-body,.admin-fold-body{padding:13px 14px 15px}
+.tabs{gap:5px;padding:7px 12px calc(7px + env(safe-area-inset-bottom,0px));background:color-mix(in srgb,var(--bg) 94%,transparent);border-top:1px solid var(--line);border-radius:18px 18px 0 0}
+.tabs button{min-height:48px;border-radius:13px;color:var(--hint);font-weight:650}
+.tabs button.on{background:color-mix(in srgb,var(--ac) 11%,var(--card));color:var(--ac);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--ac) 14%,transparent)}
+.tabs button svg{width:18px;height:18px;stroke-width:1.8}
+.tabs .theme-toggle{border:1px solid var(--line);border-radius:13px;background:var(--surface)}
+.go,.av-btn,.maint-retry{border-radius:var(--ui-radius-sm);box-shadow:none}
+.b2{border-radius:var(--ui-radius-sm);border:1px solid var(--line)}
+.sheet .p{border-radius:var(--ui-radius-lg) var(--ui-radius-lg) 0 0}
+.toast{border-radius:14px}
+@media(max-width:430px){.tabs{gap:3px;padding-left:8px;padding-right:8px}.tabs button{min-height:47px}.av-card{padding:14px}.av-chips button{padding:0 12px}}
 </style>
 </head>
 <body>
