@@ -791,7 +791,7 @@ function activityBlock(){
  const visits=adminActivity.today_visits||[];
  h+=`</div><div class="box"><div class="hl" style="margin-bottom:8px"><b>Хто заходив сьогодні</b><span class="sm">${visits.length} сесій</span></div>`;
  h+=visits.length?visits.map(x=>`<div class="hl" style="padding:9px 0;border-top:1px solid var(--line)"><div><b>${esc(x.name)}${x.username?` <span class="sm" style="display:inline;font-weight:500">@${esc(x.username)}</span>`:""}</b><span class="sm">${pageNames[x.page]||"Застосунок"}</span></div><span class="sm">${x.entered_at.slice(11,16)}–${x.last_seen.slice(11,16)}</span></div>`).join(""):`<div class="sm">Сьогодні ще ніхто не заходив</div>`;
- h+=`</div><div class="box"><b style="margin-bottom:8px">Відвідування розділів сьогодні</b>`+Object.entries(pageNames).map(([k,n])=>`<div class="hl" style="padding:5px 0"><span class="sm">${n}</span><span>${s.today_views?.[k]||0}</span></div>`).join("")+`<div class="sm" style="margin-top:8px">Статистика зберігається до 30 днів</div></div></div></details>`;
+ h+=`</div><div class="box"><b style="margin-bottom:8px">Відвідування розділів сьогодні</b>`+Object.entries(pageNames).filter(([k])=>k!=="dut").map(([k,n])=>`<div class="hl" style="padding:5px 0"><span class="sm">${n}</span><span>${s.today_views?.[k]||0}</span></div>`).join("")+`<div class="sm" style="margin-top:8px">Статистика зберігається до 30 днів</div></div></div></details>`;
  return h
 }
 function adm(){
